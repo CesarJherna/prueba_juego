@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Neon Defense — Defend the Core</title>
+    <meta
+      name="description"
+      content="A fast, neon tower defense game. Build towers, survive ten waves and protect the energy core."
+    />
+    <meta name="theme-color" content="#050a12" />
+    <link rel="icon" type="image/svg+xml" href="assets/svg/favicon.svg" />
+    <link rel="stylesheet" href="css/reset.css" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/game-ui.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- ===================== HUD ===================== -->
+      <header id="hud" class="hud">
+        <div class="hud__brand">
+          <span class="hud__logo" aria-hidden="true">
+            <svg viewBox="0 0 40 40" class="hud__logo-svg">
+              <path
+                d="M20 3 L33.8 11 V29 L20 37 L6.2 29 V11 Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                opacity="0.55"
+              />
+              <path d="M20 9 L28.5 14 V26 L20 31 L11.5 26 V14 Z" fill="currentColor" opacity="0.15" />
+              <circle cx="20" cy="20" r="4.6" fill="currentColor" />
+              <path d="M20 9v4M20 27v4M11.5 14l3.4 2M25.1 24l3.4 2M28.5 14l-3.4 2M14.9 24l-3.4 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="hud__brand-text">
+            <span class="hud__brand-title">NEON DEFENSE</span>
+            <span class="hud__brand-sub">CORE PROTOCOL</span>
+          </span>
+        </div>
+
+        <div class="hud__stats">
+          <div class="stat stat--core" title="Core integrity">
+            <span class="stat__icon stat__icon--core" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="icon">
+                <path
+                  d="M12 20.2s-7.4-4.5-7.4-9.6A4.4 4.4 0 0 1 12 7.5a4.4 4.4 0 0 1 7.4 3.1c0 5.1-7.4 9.6-7.4 9.6Z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <div class="stat__body">
+              <div class="stat__line">
+                <span class="stat__label">CORE</span>
+                <span class="stat__value"><span id="core-value">100</span><span class="stat__unit">HP</span></span>
+              </div>
+              <div class="meter" role="progressbar" aria-label="Core integrity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="core-meter">
+                <div class="meter__fill" id="core-bar"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat stat--coins" title="Coins available for building and upgrading">
+            <span class="stat__icon stat__icon--coins" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="icon">
+                <circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7" />
+                <circle cx="12" cy="12" r="4.4" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.65" />
+                <path d="M12 8.4v7.2M10.2 10.1h3.6M10.2 13.9h3.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+            </span>
+            <div class="stat__body">
+              <div class="stat__line">
+                <span class="stat__label">COINS</span>
+                <span class="stat__value" id="coins-value">100</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat stat--wave" title="Current wave">
+            <span class="stat__icon stat__icon--wave" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="icon">
+                <path d="M4 17.5 12 4l8 13.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M7.4 17.5 12 9.7l4.6 7.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.55" />
+                <path d="M4 20.5h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+            </span>
+            <div class="stat__body">
+              <div class="stat__line">
+                <span class="stat__label">WAVE</span>
+                <span class="stat__value"><span id="wave-value">1</span><span class="stat__unit">/ 10</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat stat--score" title="Score">
+            <span class="stat__icon stat__icon--score" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="icon">
+                <path d="M12 3.6 14.7 9l6 .9-4.3 4.2 1 6-5.4-2.8L6.6 20l1-6L3.3 9.9l6-.9L12 3.6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <div class="stat__body">
+              <div class="stat__line">
+                <span class="stat__label">SCORE</span>
+                <span class="stat__value" id="score-value">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud__actions">
+          <button id="speed-button" class="hud__btn hud__btn--text" type="button" title="Game speed (toggle)" aria-label="Game speed">
+            <span id="speed-label">1×</span>
+          </button>
+          <button id="pause-button" class="hud__btn" type="button" title="Pause (P)" aria-label="Pause game">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+              <rect x="7" y="5" width="3.4" height="14" rx="1.2" fill="currentColor" />
+              <rect x="13.6" y="5" width="3.4" height="14" rx="1.2" fill="currentColor" />
+            </svg>
+          </button>
+          <button id="settings-button" class="hud__btn" type="button" title="Settings" aria-label="Open settings">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.7" />
+              <path
+                d="M12 2.8v2.4M12 18.8v2.4M4.5 12H2.1M21.9 12h-2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ===================== STAGE ===================== -->
+      <main id="stage" class="stage">
+        <canvas id="game-canvas" aria-label="Tower defense battlefield"></canvas>
+
+        <div id="banner" class="banner" role="status" aria-live="polite" hidden>
+          <span class="banner__kicker" id="banner-kicker">WAVE 1</span>
+          <span class="banner__title" id="banner-title">INCOMING</span>
+          <span class="banner__subtitle" id="banner-subtitle">Prepare your defenses</span>
+        </div>
+
+        <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+        <!-- Tower / build panel -->
+        <aside id="tower-panel" class="tower-panel" aria-labelledby="panel-title" hidden>
+          <button id="panel-close" class="tower-panel__close" type="button" aria-label="Close panel">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+          <span class="tower-panel__eyebrow" id="panel-eyebrow">BUILD</span>
+          <h2 class="tower-panel__title" id="panel-title">Select a tower</h2>
+          <p class="tower-panel__desc" id="panel-desc"></p>
+
+          <div class="tower-panel__stats" id="panel-stats"></div>
+          <div class="tower-panel__build" id="panel-build"></div>
+
+          <div class="tower-panel__actions" id="panel-actions">
+            <button id="panel-upgrade" class="btn btn--primary" type="button">UPGRADE</button>
+            <button id="panel-sell" class="btn btn--danger" type="button">SELL</button>
+          </div>
+        </aside>
+
+        <p class="stage__hint">1 · 2 · 3 build &nbsp;·&nbsp; SPACE next wave &nbsp;·&nbsp; P pause &nbsp;·&nbsp; ESC cancel</p>
+      </main>
+
+      <!-- ===================== DOCK ===================== -->
+      <footer id="dock" class="dock">
+        <div class="dock__towers" role="toolbar" aria-label="Tower selection">
+          <button class="tower-card" type="button" data-tower="basic" aria-pressed="false" title="Basic Tower — balanced (50 coins) [1]">
+            <span class="tower-card__key">1</span>
+            <span class="tower-card__icon tower-card__icon--basic" aria-hidden="true">
+              <svg viewBox="0 0 48 48">
+                <circle cx="24" cy="26" r="15" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.4" />
+                <path d="M24 11 31 26 24 41 17 26Z" fill="currentColor" opacity="0.18" />
+                <rect x="22" y="5.5" width="4" height="17" rx="2" fill="currentColor" />
+                <rect x="20" y="19" width="8" height="6" rx="2" fill="currentColor" opacity="0.65" />
+                <circle cx="24" cy="26" r="5.4" fill="none" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </span>
+            <span class="tower-card__body">
+              <span class="tower-card__name">BASIC</span>
+              <span class="tower-card__cost">
+                <svg viewBox="0 0 24 24" class="icon icon--sm" aria-hidden="true">
+                  <circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M12 8v8M9.8 10h4.4M9.8 14h4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+                50
+              </span>
+            </span>
+            <span class="tower-card__meta">BALANCED</span>
+          </button>
+
+          <button class="tower-card" type="button" data-tower="rapid" aria-pressed="false" title="Rapid Tower — fast fire (75 coins) [2]">
+            <span class="tower-card__key">2</span>
+            <span class="tower-card__icon tower-card__icon--rapid" aria-hidden="true">
+              <svg viewBox="0 0 48 48">
+                <circle cx="24" cy="27" r="14" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.4" />
+                <rect x="19" y="7" width="3.6" height="17" rx="1.8" fill="currentColor" />
+                <rect x="25.4" y="7" width="3.6" height="17" rx="1.8" fill="currentColor" />
+                <rect x="17" y="22" width="14" height="7" rx="2.4" fill="currentColor" opacity="0.65" />
+                <circle cx="24" cy="29" r="5" fill="none" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </span>
+            <span class="tower-card__body">
+              <span class="tower-card__name">RAPID</span>
+              <span class="tower-card__cost">
+                <svg viewBox="0 0 24 24" class="icon icon--sm" aria-hidden="true">
+                  <circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M12 8v8M9.8 10h4.4M9.8 14h4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+                75
+              </span>
+            </span>
+            <span class="tower-card__meta">HIGH RATE</span>
+          </button>
+
+          <button class="tower-card" type="button" data-tower="heavy" aria-pressed="false" title="Heavy Tower — splash cannon (120 coins) [3]">
+            <span class="tower-card__key">3</span>
+            <span class="tower-card__icon tower-card__icon--heavy" aria-hidden="true">
+              <svg viewBox="0 0 48 48">
+                <circle cx="24" cy="28" r="14" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.4" />
+                <path d="M18 24h12l-2-9h-8Z" fill="currentColor" opacity="0.75" />
+                <rect x="20" y="6" width="9" height="11" rx="3" fill="currentColor" />
+                <circle cx="24.5" cy="17.5" r="3.2" fill="#050a12" />
+                <path d="M15 28h18v7H15Z" fill="currentColor" opacity="0.5" />
+                <circle cx="24" cy="32" r="3.4" fill="currentColor" />
+              </svg>
+            </span>
+            <span class="tower-card__body">
+              <span class="tower-card__name">HEAVY</span>
+              <span class="tower-card__cost">
+                <svg viewBox="0 0 24 24" class="icon icon--sm" aria-hidden="true">
+                  <circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M12 8v8M9.8 10h4.4M9.8 14h4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+                120
+              </span>
+            </span>
+            <span class="tower-card__meta">SPLASH</span>
+          </button>
+        </div>
+
+        <div class="dock__wave">
+          <span class="dock__status" id="wave-status">Build your defenses, then start the wave.</span>
+          <button id="wave-button" class="btn btn--primary dock__start" type="button">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+              <path d="M8 5.2 19 12 8 18.8Z" fill="currentColor" />
+            </svg>
+            <span id="wave-button-label">START WAVE</span>
+          </button>
+          <span class="dock__hint">or press SPACE</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ===================== SCREENS ===================== -->
+    <div id="screen-layer" class="screen-layer is-active" aria-hidden="false">
+      <!-- Main menu -->
+      <section class="screen screen--menu is-active" data-screen="menu" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+        <div class="menu-hero">
+          <span class="menu-hero__glow" aria-hidden="true"></span>
+          <div class="menu-hero__logo" aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+              <path d="M60 8 106 35v50L60 112 14 85V35Z" fill="none" stroke="currentColor" stroke-width="2" opacity="0.4" />
+              <path d="M60 22 94 42v36L60 98 26 78V42Z" fill="url(#coreFill)" opacity="0.35" />
+              <defs>
+                <linearGradient id="coreFill" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#43d9ff" />
+                  <stop offset="1" stop-color="#a06bff" />
+                </linearGradient>
+              </defs>
+              <circle cx="60" cy="60" r="14" fill="none" stroke="currentColor" stroke-width="2" opacity="0.85" />
+              <circle cx="60" cy="60" r="5.5" fill="currentColor" />
+              <path d="M60 22v18M60 80v18M26 42l15.5 9M78.5 69 94 78M94 42 78.5 51M41.5 69 26 78" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+            </svg>
+          </div>
+          <p class="menu-hero__kicker">CORE PROTOCOL // SURVIVAL SIMULATION</p>
+          <h1 class="menu-hero__title" id="menu-title">NEON<br /><span>DEFENSE</span></h1>
+          <p class="menu-hero__tagline">Ten waves. One core. No second chances.</p>
+
+          <div class="menu-hero__actions">
+            <button id="play-button" class="btn btn--primary btn--xl" type="button">
+              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+                <path d="M8 5.2 19 12 8 18.8Z" fill="currentColor" />
+              </svg>
+              PLAY
+            </button>
+            <button id="howto-button" class="btn btn--ghost" type="button">HOW TO PLAY</button>
+          </div>
+
+          <div class="menu-hero__records">
+            <div class="record">
+              <span class="record__label">HIGH SCORE</span>
+              <span class="record__value" id="menu-highscore">0</span>
+            </div>
+            <div class="record">
+              <span class="record__label">BEST WAVE</span>
+              <span class="record__value" id="menu-highwave">1</span>
+            </div>
+          </div>
+          <div class="menu-hero__footer">
+            <button id="menu-settings-button" class="link-button" type="button">SETTINGS</button>
+            <span class="menu-hero__version">v<span id="menu-version">1.0.0</span> · offline ready</span>
+          </div>
+        </div>
+        <div class="menu-feed" aria-hidden="true">
+          <span class="menu-feed__line"></span>
+          <span class="menu-feed__line"></span>
+          <span class="menu-feed__line"></span>
+        </div>
+      </section>
+
+      <!-- How to play -->
+      <section class="screen screen--sheet" data-screen="howto" role="dialog" aria-modal="true" aria-labelledby="howto-title" hidden>
+        <div class="sheet">
+          <header class="sheet__head">
+            <div>
+              <p class="sheet__kicker">FIELD MANUAL</p>
+              <h2 id="howto-title">HOW TO PLAY</h2>
+            </div>
+            <button class="sheet__close" id="howto-close" type="button" aria-label="Close how to play">
+              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+                <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </button>
+          </header>
+
+          <div class="howto-grid">
+            <ol class="steps">
+              <li><b>Build</b><span>Pick a tower, then click a glowing pad. Each tower costs coins.</span></li>
+              <li><b>Start the wave</b><span>Press START WAVE (or SPACE). Enemies march along the path.</span></li>
+              <li><b>Towers auto-attack</b><span>They lock onto the first enemy in range and fire on their own.</span></li>
+              <li><b>Earn coins</b><span>Every kill pays out. Clear a wave for a bonus.</span></li>
+              <li><b>Upgrade</b><span>Click a built tower to inspect it, then upgrade up to level 3.</span></li>
+              <li><b>Survive</b><span>Keep the core alive through all 10 waves to win.</span></li>
+            </ol>
+
+            <div class="howto-side">
+              <h3>Towers</h3>
+              <ul class="legend">
+                <li><span class="dot" style="--dot: #43d9ff"></span><b>Basic</b> — balanced, reliable.</li>
+                <li><span class="dot" style="--dot: #ffb347"></span><b>Rapid</b> — fast, low damage.</li>
+                <li><span class="dot" style="--dot: #a06bff"></span><b>Heavy</b> — slow, splash damage.</li>
+              </ul>
+              <h3>Enemies</h3>
+              <ul class="legend">
+                <li><span class="dot" style="--dot: #ff5d5d"></span><b>Crawler</b> — standard.</li>
+                <li><span class="dot" style="--dot: #ff2d78"></span><b>Drone</b> — fast, fragile.</li>
+                <li><span class="dot" style="--dot: #ff8a3d"></span><b>Brute</b> — slow, armored.</li>
+              </ul>
+              <h3>Controls</h3>
+              <ul class="keys">
+                <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><span>Select tower</span></li>
+                <li><kbd>SPACE</kbd><span>Start wave</span></li>
+                <li><kbd>P</kbd><span>Pause</span></li>
+                <li><kbd>ESC</kbd><span>Cancel / close</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="sheet__footer">
+            <button id="howto-back" class="btn btn--primary" type="button">GOT IT</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause -->
+      <section class="screen screen--modal" data-screen="pause" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal">
+          <p class="modal__kicker">SIMULATION HALTED</p>
+          <h2 id="pause-title">PAUSED</h2>
+          <div class="modal__actions">
+            <button id="pause-resume" class="btn btn--primary" type="button">RESUME</button>
+            <button id="pause-restart" class="btn btn--ghost" type="button">RESTART</button>
+            <button id="pause-settings" class="btn btn--ghost" type="button">SETTINGS</button>
+            <button id="pause-menu" class="btn btn--danger" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section class="screen screen--modal" data-screen="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+        <div class="modal modal--settings">
+          <p class="modal__kicker">SYSTEM CONFIG</p>
+          <h2 id="settings-title">SETTINGS</h2>
+          <div class="settings-row">
+            <div>
+              <b>Sound effects</b>
+              <span>Shots, hits, rewards and alerts.</span>
+            </div>
+            <button class="switch" id="toggle-sound" type="button" role="switch" aria-checked="true" aria-label="Sound effects">
+              <span class="switch__thumb"></span>
+            </button>
+          </div>
+          <div class="settings-row">
+            <div>
+              <b>Music</b>
+              <span>Ambient synth bed.</span>
+            </div>
+            <button class="switch" id="toggle-music" type="button" role="switch" aria-checked="false" aria-label="Music">
+              <span class="switch__thumb"></span>
+            </button>
+          </div>
+          <div class="settings-row">
+            <div>
+              <b>Visual effects</b>
+              <span>Particles, explosions and screen shake.</span>
+            </div>
+            <button class="switch" id="toggle-effects" type="button" role="switch" aria-checked="true" aria-label="Visual effects">
+              <span class="switch__thumb"></span>
+            </button>
+          </div>
+          <div class="modal__actions">
+            <button id="settings-close" class="btn btn--primary" type="button">BACK</button>
+            <button id="reset-scores" class="btn btn--danger" type="button">RESET RECORDS</button>
+          </div>
+          <p class="modal__note">Settings and records are saved locally in this browser.</p>
+        </div>
+      </section>
+
+      <!-- Victory / defeat -->
+      <section class="screen screen--modal screen--end" data-screen="end" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+        <div class="modal modal--end" id="end-modal">
+          <p class="modal__kicker" id="end-kicker">SIMULATION COMPLETE</p>
+          <h2 id="end-title">VICTORY</h2>
+          <p class="modal__subtitle" id="end-subtitle">All waves defeated.</p>
+          <div class="end-stats" id="end-stats"></div>
+          <div class="modal__actions">
+            <button id="end-restart" class="btn btn--primary" type="button">PLAY AGAIN</button>
+            <button id="end-menu" class="btn btn--ghost" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <noscript>
+      <p style="padding: 2rem; text-align: center">This game needs JavaScript to run.</p>
+    </noscript>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
